@@ -62,17 +62,24 @@ Evidence text, short and factual, in Markdown:
 
 ```
 Change <sha 7 characters, linked to the commit> on <date, UTC>, pull request <#number linked, or "none">.
-Pipeline run: <run link>.
 
 - <one line per fact you checked>
 
 **Gaps:** <what's missing, or "none">
+
+Recorded by the Deeploy evidence agent (Claude in GitHub Actions), Deeploy session <the session or trace id from
+register_agent>. Pipeline run: <run link>.
 ```
 
 ## 4. Report yourself
 
-After the evidence is recorded, call `send_trace` once per Deeploy change you made (`interaction_type`
-"tool_call", `metadata` {"tool_name": "<tool>"}, input and output a few words each), and then once with
+You are an AI agent yourself, governed under the *AI governance automation* use case, so everything you do must
+be traceable in your own Deeploy session. After the evidence is recorded, call `send_trace` once for **every**
+Deeploy write you made, one trace per call, never grouped: `interaction_type` "tool_call", `metadata`
+{"tool_name": "<tool>", "control": "<CAC-0x>"}, input = what you wrote (for example "update_control_evidence_block
+CAC-02: Latest change on main"), output = the result (for example "updated; status inProgress"). Also one
+`tool_call` trace for the checks you ran (tests, ruff, secret scan, pull request lookup), with the outcome in a few
+words. Then once with
 `interaction_type` "conversation", input "Change <sha> merged to main", output a one-line result per control, and
 your best estimate of `input_tokens`, `output_tokens` and `total_tokens`. Always pass the agent_id, agent_name,
 tracing_endpoint and trace_context from `register_agent`, and the same model, user_name and user_id.
