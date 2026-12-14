@@ -9,6 +9,9 @@ A tiny command-line to-do list: `todo.py`, with the tasks stored in `todo.json` 
 - Don't run or test changes unless the user asks for tests. Tests use `unittest` (`python3 -m unittest`) and
   must use a temporary `todo.json`, never the real one.
 - CI runs `ruff check .` on every pull request.
+- Follow the coding agent policy in `CODING_AGENT_POLICY.md`. In short: keep your co-author line in commits,
+  changes go to main only through a reviewed pull request, and ask the developer before pushing, deleting files
+  or reading secrets.
 
 ## Deeploy (AI governance)
 
