@@ -1,0 +1,35 @@
+# Deeploy evidence: on every change to main, run the checks behind the "Coding agent controls" (tests, review,
+# lint and secret scan, coding agent registration) and record the results as evidence in Deeploy, on the
+# "Coding Agents" use case. See .github/scripts/deeploy_evidence.py.
+#
+# Needs two repository secrets: DEEPLOY_CLIENT_ID and DEEPLOY_CLIENT_SECRET, a Deeploy OAuth credential limited to
+# one workspace with use case read/write and agent read. To reuse this in your own repo, also set the workspace
+# and use case below.
+name: Deeploy evidence
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Run checks and record evidence in Deeploy
+        env:
+          DEEPLOY_CLIENT_ID: ${{ secrets.DEEPLOY_CLIENT_ID }}
+          DEEPLOY_CLIENT_SECRET: ${{ secrets.DEEPLOY_CLIENT_SECRET }}
+          DEEPLOY_WORKSPACE_ID: dfeafb06-ae63-4851-967b-667bebe064f8
+          DEEPLOY_USE_CASE: Coding Agents
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/scripts/deeploy_evidence.py
