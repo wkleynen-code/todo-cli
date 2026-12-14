@@ -26,8 +26,11 @@ def main(args):
     elif args[0] == "done":
         items[int(args[1]) - 1]["done"] = True
         save(items)
+    elif args[0] == "remove":
+        items.pop(int(args[1]) - 1)
+        save(items)
     else:
-        print("usage: todo.py [list | add <text> | done <number>]")
+        print("usage: todo.py [list | add <text> | done <number> | remove <number>]")
 
 
 if __name__ == "__main__":
