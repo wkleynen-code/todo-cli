@@ -19,12 +19,15 @@ def main(args):
     items = load()
     if not args or args[0] == "list":
         for i, item in enumerate(items, 1):
-            print(f"{i}. {item['text']}")
+            print(f"{i}. [{'x' if item['done'] else ' '}] {item['text']}")
     elif args[0] == "add":
         items.append({"text": " ".join(args[1:]), "done": False})
         save(items)
+    elif args[0] == "done":
+        items[int(args[1]) - 1]["done"] = True
+        save(items)
     else:
-        print("usage: todo.py [list | add <text>]")
+        print("usage: todo.py [list | add <text> | done <number>]")
 
 
 if __name__ == "__main__":
