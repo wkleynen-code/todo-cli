@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "deeploy": {
+      "type": "http",
+      "url": "https://mcp.app.deeploy.ml/mcp"
+    }
+  }
+}
