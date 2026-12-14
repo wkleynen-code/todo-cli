@@ -16,7 +16,6 @@ permissions:
   contents: read
   pull-requests: read
   actions: read
-  id-token: write
 
 jobs:
   evidence:
@@ -42,16 +41,12 @@ jobs:
           echo "DEEPLOY_TOKEN=$token" >> "$GITHUB_ENV"
 
       - name: Deeploy evidence agent
-        uses: anthropics/claude-code-action@v1
         env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
-          prompt: |
-            Follow .github/deeploy-evidence-agent/instructions.md for this change:
-            repository ${{ github.repository }}, commit ${{ github.sha }},
-            pipeline run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}.
-          claude_args: >-
-            --mcp-config .github/deeploy-evidence-agent/mcp.json
-            --allowedTools "mcp__deeploy__list_agents,mcp__deeploy__register_agent,mcp__deeploy__send_trace,mcp__deeploy__list_use_cases,mcp__deeploy__list_use_case_controls,mcp__deeploy__get_use_case_control,mcp__deeploy__add_control_evidence,mcp__deeploy__update_control_evidence_block,mcp__deeploy__set_use_case_control_status,Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(git log:*),Bash(git show:*),Bash(python3 -m unittest:*),Bash(ruff check:*)"
+        run: |
+          npm install -g @anthropic-ai/claude-code >/dev/null
+          claude -p "Follow .github/deeploy-evidence-agent/instructions.md for this change: repository ${{ github.repository }}, commit ${{ github.sha }}, pipeline run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}." \
+            --mcp-config .github/deeploy-evidence-agent/mcp.json \
+            --allowedTools "mcp__deeploy__list_agents,mcp__deeploy__register_agent,mcp__deeploy__send_trace,mcp__deeploy__list_use_cases,mcp__deeploy__list_use_case_controls,mcp__deeploy__get_use_case_control,mcp__deeploy__add_control_evidence,mcp__deeploy__update_control_evidence_block,mcp__deeploy__set_use_case_control_status,Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(git log:*),Bash(git show:*),Bash(python3 -m unittest:*),Bash(ruff check:*)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
