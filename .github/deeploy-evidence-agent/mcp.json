@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "deeploy": {
+      "type": "http",
+      "url": "https://mcp.app.deeploy.ml/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DEEPLOY_TOKEN}"
+      }
+    }
+  }
+}
