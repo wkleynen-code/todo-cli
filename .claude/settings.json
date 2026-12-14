@@ -4,7 +4,12 @@
       "Edit",
       "Write",
       "Bash(python3 todo.py:*)",
-      "Bash(python3 -m unittest:*)"
+      "Bash(python3 -m unittest:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
