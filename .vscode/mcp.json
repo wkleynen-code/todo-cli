@@ -1,0 +1,13 @@
+// Deeploy MCP server for GitHub Copilot in VS Code (Deeploy = AI governance: coding agent sessions are
+// registered there). Each developer signs in once with the company's Deeploy OAuth credentials.
+//
+// This file makes the repo work on its own. In a company rollout you'd normally configure the server once for
+// everyone, at organisation level (VS Code / Copilot settings managed by IT), and leave it out of repositories.
+{
+  "servers": {
+    "deeploy": {
+      "type": "http",
+      "url": "https://mcp.app.deeploy.ml/mcp"
+    }
+  }
+}
