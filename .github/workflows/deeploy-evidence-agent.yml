@@ -1,34 +1,45 @@
-# Deeploy evidence agent: after every change to main, Claude checks the change against the Coding agent controls
-# and records evidence in Deeploy through the Deeploy MCP server. What it does is in
-# .github/deeploy-evidence-agent/instructions.md; this file only says when it runs and what it may use.
+# Deeploy evidence agent: Claude looks at how AI coding agents are used in the repositories in
+# .github/deeploy-evidence-agent/repos.txt and records it in Deeploy through the Deeploy MCP server.
+# - After every change to main ("exceptions"): only when an AI-written change breaks a rule (merged without review,
+#   unapproved agent, reverted AI change) it opens an ai-governance issue and records the exception in Deeploy.
+# - Every Monday, or with "Run workflow" ("summary"): a summary of the past week per control.
+# What it does is in .github/deeploy-evidence-agent/instructions.md; this file only says when it runs and what it
+# may use.
 #
-# Secrets: CLAUDE_CODE_OAUTH_TOKEN (Claude, from `claude setup-token`; an ANTHROPIC_API_KEY works too), DEEPLOY_CLIENT_ID and DEEPLOY_CLIENT_SECRET (a Deeploy OAuth credential
-# limited to one workspace: use case read/write, agent read/write). The Deeploy sign-in lasts 15 minutes, so each
-# run gets a fresh one first.
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN (Claude, from `claude setup-token`; an ANTHROPIC_API_KEY works too),
+# DEEPLOY_CLIENT_ID and DEEPLOY_CLIENT_SECRET (a Deeploy OAuth credential limited to one workspace: use case
+# read/write, agent read/write). The Deeploy sign-in lasts 15 minutes, so each run gets a fresh one first.
+# To cover repositories other than this one, give GH_TOKEN a token that can read them.
 name: Deeploy evidence agent
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 7 * * 1"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: What to run
+        type: choice
+        options: [summary, exceptions]
+        default: summary
 
 permissions:
   contents: read
   pull-requests: read
-  actions: read
+  issues: write
 
 jobs:
   evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    env:
+      MODE: ${{ github.event_name == 'push' && 'exceptions' || inputs.mode || 'summary' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install ruff
 
       - name: Sign in to Deeploy
         env:
@@ -47,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           npm install -g @anthropic-ai/claude-code >/dev/null
-          claude -p "Follow .github/deeploy-evidence-agent/instructions.md for this change: repository ${{ github.repository }}, commit ${{ github.sha }}, pipeline run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}." \
+          claude -p "Follow .github/deeploy-evidence-agent/instructions.md in mode \"$MODE\": repository ${{ github.repository }}, commit ${{ github.sha }}, today $(date -u +%F), pipeline run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}." \
             --mcp-config .github/deeploy-evidence-agent/mcp.json \
-            --allowedTools "mcp__deeploy__list_agents,mcp__deeploy__register_agent,mcp__deeploy__send_trace,mcp__deeploy__list_use_cases,mcp__deeploy__list_use_case_controls,mcp__deeploy__get_use_case_control,mcp__deeploy__add_control_evidence,mcp__deeploy__update_control_evidence_block,mcp__deeploy__set_use_case_control_status,Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(git log:*),Bash(git show:*),Bash(python3 -m unittest:*),Bash(ruff check:*)" \
+            --allowedTools "mcp__deeploy__list_agents,mcp__deeploy__register_agent,mcp__deeploy__send_trace,mcp__deeploy__list_use_cases,mcp__deeploy__list_use_case_controls,mcp__deeploy__get_use_case_control,mcp__deeploy__add_control_evidence,mcp__deeploy__set_use_case_control_status,Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue list:*),Bash(gh issue create:*),Bash(git log:*),Bash(git show:*)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
