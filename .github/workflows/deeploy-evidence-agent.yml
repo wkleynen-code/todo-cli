@@ -45,6 +45,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           npm install -g @anthropic-ai/claude-code >/dev/null
           claude -p "Follow .github/deeploy-evidence-agent/instructions.md for this change: repository ${{ github.repository }}, commit ${{ github.sha }}, pipeline run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}." \
             --mcp-config .github/deeploy-evidence-agent/mcp.json \
