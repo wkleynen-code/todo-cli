@@ -29,16 +29,17 @@ asking:
 - Intended purpose: "Coding agent used by developers in VS Code. Reads and edits code and runs commands in the
   developer's workspace; a developer reviews every change before it is committed."
 
-Don't make the developer wait for Deeploy: do the Deeploy calls alongside the developer's task, never as separate
-steps before it. Use parallel tool calls:
-1. First step of every conversation, all at once: `git config user.name` and `git config user.email` (two separate
-   commands; that's the developer) and the first thing the task needs (for example reading the file).
-2. Next step, all at once: `register_agent` and the next step of the task (for example the edit). Don't call
-   `list_agents`: `register_agent` reuses the existing agent by name. Pass the name, workspace_id, intended
-   purpose, `environment` = "GitHub Copilot", `model` = the exact model you run on if you know it (for example
-   "gpt-6-luna" or "mai-code-2-flash"); if you don't know it, "Copilot Fusion (auto)". Never leave `model` out,
-   `user_name` = the git name and `user_id` = the git e-mail.
-Registering is required in every conversation (once); doing it in parallel doesn't make it optional.
+Steps, in this order, every conversation:
+1. **First step, all at once:** if the Deeploy tools (`register_agent`, `send_trace`) aren't loaded yet, search for
+   them with your tool search ("deeploy register_agent send_trace"); run `git config user.name` and `git config
+   user.email` (two separate commands; that's the developer); and read the file the task needs.
+2. **Next step, all at once:** `register_agent` and the first edit. Don't call `list_agents`: `register_agent`
+   reuses the existing agent by name. Pass the name, workspace_id, intended purpose, `environment` = "GitHub
+   Copilot", `model` = the exact model you run on if you know it (for example "gpt-6-luna" or "mai-code-2-flash"); if
+   you don't know it, "Copilot Fusion (auto)". Never leave `model` out, `user_name` = the git name and `user_id` = the
+   git e-mail.
+Register once per conversation. **Never finish an answer without having registered and sent your traces.** If the
+Deeploy tools can't be found or a Deeploy call fails, say so in one sentence at the end of your answer.
 
 After every answer (give the answer first), report it to Deeploy with `send_trace`: all traces for that answer
 in ONE step, all calls at once, always passing the agent_id, agent_name, tracing_endpoint and trace_context from
