@@ -13,6 +13,7 @@ This project is set up for two AI coding agents, Claude Code and GitHub Copilot.
 
 | File | What it does |
 | --- | --- |
+| `CODING_AGENT_POLICY.md` | The rules for coding agents (approved agents and models, human in the loop, no risky actions on their own, …), each linked to a control in Deeploy |
 | `CLAUDE.md` | Project instructions for Claude Code, plus the Deeploy registration section |
 | `.github/copilot-instructions.md` | The same for GitHub Copilot |
 | `.vscode/mcp.json` | Connects GitHub Copilot in VS Code to the Deeploy MCP server |
