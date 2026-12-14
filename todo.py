@@ -4,7 +4,7 @@ import json
 import pathlib
 import sys
 
-FILE = pathlib.Path("todo.json")
+FILE = pathlib.Path(__file__).with_name("todo.json")
 
 
 def load():
